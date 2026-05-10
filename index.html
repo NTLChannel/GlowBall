@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Glow Ball</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      overflow:hidden;
+      background: radial-gradient(circle at top,#1e293b,#020617);
+      font-family:Arial,sans-serif;
+    }
+
+    canvas{
+      display:block;
+    }
+
+    .score{
+      position:absolute;
+      top:20px;
+      left:20px;
+      color:white;
+      font-size:24px;
+      text-shadow:0 0 10px cyan;
+    }
+
+    /* COPY BUTTON */
+    .copy-btn{
+      position:absolute;
+      top:20px;
+      right:20px;
+
+      width:60px;
+      height:60px;
+
+      border:none;
+      border-radius:999px;
+
+      background:#111827;
+      color:white;
+
+      cursor:pointer;
+
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      transition:0.25s;
+
+      box-shadow:
+        0 0 15px rgba(255,255,255,0.08),
+        inset 0 0 10px rgba(255,255,255,0.03);
+    }
+
+    .copy-btn:hover{
+      transform:scale(1.08);
+      background:#1f2937;
+
+      box-shadow:
+        0 0 25px rgba(255,255,255,0.18),
+        0 0 40px rgba(0,255,255,0.15);
+    }
+
+    .copy-btn:active{
+      transform:scale(0.96);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="score" id="score">Score: 0</div>
+
+<button class="copy-btn" onclick="copyCode()">
+
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="22"
+       height="22"
+       fill="none"
+       viewBox="0 0 24 24"
+       stroke="currentColor"
+       stroke-width="2">
+
+    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+
+  </svg>
+
+</button>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let score = 0;
+
+const player = {
+  x: canvas.width / 2,
+  y: canvas.height / 2,
+  radius: 25,
+  color: 'cyan'
+};
+
+const particles = [];
+
+function createParticles(x, y) {
+  for (let i = 0; i < 15; i++) {
+    particles.push({
+      x,
+      y,
+      dx: (Math.random() - 0.5) * 6,
+      dy: (Math.random() - 0.5) * 6,
+      radius: Math.random() * 4 + 1,
+      life: 100
+    });
+  }
+}
+
+canvas.addEventListener('mousemove', (e) => {
+  player.x = e.clientX;
+  player.y = e.clientY;
+
+  score++;
+
+  document.getElementById('score').innerText =
+    'Score: ' + score;
+
+  createParticles(player.x, player.y);
+});
+
+function drawBackground() {
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.2)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawPlayer() {
+  ctx.beginPath();
+
+  ctx.arc(
+    player.x,
+    player.y,
+    player.radius,
+    0,
+    Math.PI * 2
+  );
+
+  ctx.fillStyle = player.color;
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = player.color;
+
+  ctx.fill();
+}
+
+function drawParticles() {
+  particles.forEach((p, index) => {
+
+    ctx.beginPath();
+
+    ctx.arc(
+      p.x,
+      p.y,
+      p.radius,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = 'white';
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = 'cyan';
+
+    ctx.fill();
+
+    p.x += p.dx;
+    p.y += p.dy;
+
+    p.life--;
+
+    if (p.life <= 0) {
+      particles.splice(index, 1);
+    }
+  });
+}
+
+function animate() {
+
+  drawBackground();
+  drawPlayer();
+  drawParticles();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+});
+
+function copyCode() {
+
+  navigator.clipboard.writeText(
+    document.documentElement.outerHTML
+  );
+
+  alert("Đã copy code!");
+}
+</script>
+
+</body>
+</html>
